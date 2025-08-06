@@ -26,6 +26,7 @@ module Makara
       sticky: true
     }
 
+    TRUTHY_VALUES = ['1', 1, 'true', 'True', 'True', :TRUE, :True, 'Yes', 'Yes', 'yes', :YES, :yes, true].freeze
     # ConnectionUrlResolver is borrowed from Rails 4-2 since its location and implementation
     # vary slightly among Rails versions, but the behavior is the same.  Thus, borrowing the
     # class should be the most future-safe way to parse a database url.
@@ -145,7 +146,12 @@ module Makara
       @config = config.symbolize_keys
       @makara_config = DEFAULTS.merge(@config[:makara] || {})
       @makara_config = @makara_config.symbolize_keys
+      remove_inactive_connections
       @id = sanitize_id(@makara_config[:id])
+    end
+
+    def remove_inactive_connections
+      @makara_config[:connections].delete_if {|score| score['active'].present? && !TRUTHY_VALUES.include?(score['active']) }
     end
 
     def id
