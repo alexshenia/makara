@@ -151,7 +151,7 @@ module Makara
     end
 
     def remove_inactive_connections
-      @makara_config[:connections].delete_if {|score| score['active'].present? && !TRUTHY_VALUES.include?(score['active']) }
+      @makara_config[:connections].delete_if {|score| score.key?('active') && !TRUTHY_VALUES.include?(score['active']) }
     end
 
     def id
